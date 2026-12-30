@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10b981" />
+  <title>مكتب النقل الكبير — النظام الكامل</title>
+  <style>
+    :root {
+      --bg: #0b1120; --bg-soft: #111827; --card: #162033; --card-2: #1c2942;
+      --text: #f8fafc; --muted: #94a3b8; --primary: #10b981; --primary-dark: #059669;
+      --accent: #38bdf8; --pink: #f472b6; --warn: #f59e0b; --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.18); --shadow: 0 20px 50px rgba(2, 6, 23, 0.55); --radius: 18px;
+    }
+    * { box-sizing: border-box; font-family: "Tajawal", system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background:
+        radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.16), transparent 38%),
+        radial-gradient(circle at 15% 90%, rgba(56, 189, 248, 0.14), transparent 42%),
+        var(--bg);
+    }
+    .loader-screen {
+      position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+      background: linear-gradient(160deg, #070c17, #111c31); transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .loader-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-box {
+      width: min(360px, 90vw); background: rgba(22, 32, 51, 0.94); border: 1px solid var(--border);
+      border-radius: 22px; padding: 28px 24px; text-align: center; box-shadow: var(--shadow);
+    }
+    .loader-logos { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; }
+    .logo-badge, .brand-mark {
+      width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--accent)); color: #04131c; font-size: 24px; font-weight: 900; flex-shrink: 0;
+    }
+    .office-logo-img { height: 46px; max-width: 120px; object-fit: contain; border-radius: 10px; background: rgba(255,255,255,0.04); padding: 4px; }
+    .loader-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 12px; }
+    .loader-bar { height: 6px; width: 100%; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+    .loader-bar > span { display: block; height: 100%; width: 55%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--accent)); animation: loadSlide 1.1s infinite ease-in-out; }
+    @keyframes loadSlide { 0% { transform: translateX(140%); } 100% { transform: translateX(-180%); } }
+
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .login-card { width: min(460px, 100%); background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 28px; box-shadow: var(--shadow); }
+    .login-logos { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-title { margin: 0; font-size: 1.28rem; font-weight: 900; }
+    .brand-sub { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    .login-form { display: flex; flex-direction: column; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field > span { font-size: 0.92rem; color: #cbd5e1; font-weight: 700; }
+    input, select, button { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); font-size: 0.98rem; }
+    input, select { background: var(--bg-soft); color: var(--text); }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16); }
+    select:disabled { opacity: 0.5; cursor: not-allowed; }
+    .remember-row { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--border); cursor: pointer; user-select: none; font-size: 0.92rem; }
+    .remember-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+    .btn { cursor: pointer; font-weight: 800; border: none; transition: transform 0.12s ease; width: auto; padding: 10px 16px; }
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #032218; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-install { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.5); }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.5); }
+    .btn-whatsapp { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.55); }
+    .btn-full { width: 100%; }
+
+    .alert { padding: 12px 14px; border-radius: 12px; margin-top: 12px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; font-size: 0.92rem; white-space: pre-wrap; }
+    .alert.ok { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+    .alert.warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
+
+    .shell { max-width: 1440px; margin: 0 auto; padding: 20px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+    .home-tile { text-align: right; padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--border); color: var(--text); cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
+    .home-tile:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--primary); }
+    .home-tile:disabled { opacity: 0.42; cursor: not-allowed; }
+    .home-code { display: inline-block; padding: 4px 10px; border-radius: 8px; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; font-weight: 900; font-size: 0.82rem; margin-bottom: 8px; }
+    .home-title { font-size: 1.05rem; font-weight: 900; }
+    .home-sub { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .section-abbr { display: inline-block; padding: 4px 10px; border-radius: 8px; background: rgba(56, 189, 248, 0.14); color: #7dd3fc; font-weight: 800; font-size: 0.82rem; margin-left: 8px; }
+    .sub-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sub-btn { width: auto; padding: 11px 18px; border-radius: 12px; cursor: pointer; background: var(--bg-soft); color: var(--muted); border: 1px solid var(--border); font-weight: 800; }
+    .sub-btn.active { background: rgba(56, 189, 248, 0.22); color: #e0f2fe; border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .search-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .search-row input { flex: 1; min-width: 220px; }
+
+    .pill { padding: 6px 12px; border-radius: 999px; font-size: 0.83rem; font-weight: 700; background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .pill.warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .pill.off { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .pill.pink { background: rgba(244, 114, 182, 0.22); color: #fbcfe8; }
+    .pill.white { background: #f8fafc; color: #0f172a; }
+
+    .vehicle-sheet { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-top: 10px; }
+    .vehicle-sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .meta-grid { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 10px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+    .meta-box { flex: 0 0 auto; min-width: 175px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; }
+    .meta-box.reg-bold { min-width: 190px; border-color: rgba(56, 189, 248, 0.35); background: linear-gradient(180deg, rgba(28, 41, 66, 0.98), rgba(18, 28, 46, 0.98)); }
+    .meta-label { font-size: 0.78rem; color: var(--muted); font-weight: 800; margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap; }
+    .meta-lock { font-size: 0.7rem; color: #7dd3fc; opacity: 0.9; }
+    .meta-value { font-size: 1rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+    .meta-box.reg-bold .meta-value { font-size: 1.12rem; font-weight: 900; letter-spacing: 0.2px; }
+
+    .frz-table-wrap { width: 100%; overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); background: var(--bg-soft); margin-top: 10px; }
+    .frz-table { width: 100%; border-collapse: collapse; min-width: 740px; text-align: right; }
+    .frz-table th, .frz-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .frz-table th { background: var(--card-2); color: #e2e8f0; font-weight: 900; font-size: 0.9rem; position: sticky; top: 0; }
+    .frz-table tr.row-white { background: rgba(248, 250, 252, 0.92); color: #0f172a; }
+    .frz-table tr.row-white .muted { color: #334155; }
+    .frz-table tr.row-pink { background: rgba(244, 114, 182, 0.16); }
+    .frz-table tr.row-red { background: rgba(239, 68, 68, 0.18); }
+    .frz-table tr.row-green { background: rgba(16, 185, 129, 0.16); }
+
+    .entry-card, .return-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--border); margin-top: 10px; }
+    .return-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .hidden { display: none !important; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 18px; background: rgba(2, 6, 23, 0.75); }
+    .modal-card { width: min(520px, 100%); max-height: 88vh; overflow: auto; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); }
+    .modal-card.wide { width: min(880px, 96vw); }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      .topbar, #lockBanner, #viewHome, .section-view:not(.print-target), .modal-backdrop, .no-print { display: none !important; }
+      .card, .vehicle-sheet, .meta-box { background: #fff; color: #000; border: 1px solid #000; box-shadow: none; }
+      .meta-grid { flex-wrap: wrap; overflow: visible; }
+      .meta-label, .meta-lock, .muted { color: #333; }
+    }
+  </style>
+</head>
+<body class="login-page">
+  <div id="system-loader" class="loader-screen" aria-live="polite">
+    <div class="loader-box">
+      <div class="loader-logos">
+        <div class="logo-badge">ن</div>
+        <img class="office-logo-img" src="./assets/office-logo.png" alt="شعار المكتب" onerror="this.style.display='none'" />
+      </div>
+      <div class="loader-title">جاري تحميل النظام...</div>
+      <div class="loader-bar"><span></span></div>
+    </div>
+  </div>
+
+  <main id="loginView" class="login-wrap">
+    <section class="login-card">
+      <div class="login-logos">
+        <div class="brand">
+          <div class="brand-mark">ن</div>
+          <div>
+            <h1 class="brand-title">مكتب النقل الكبير</h1>
+            <div class="brand-sub">تسجيل الدخول إلزامي قبل فتح الواجهة الرئيسية</div>
+          </div>
+        </div>
+        <img class="office-logo-img" src="./assets/office-logo.png" alt="شعار المكتب" onerror="this.style.display='none'" />
+      </div>
+      <div id="login-error" class="alert hidden"></div>
+      <form id="login-form" class="login-form">
+        <label class="field"><span>اسم المستخدم</span><input id="login-username" type="text" required autocomplete="username" placeholder="مثال: admin" /></label>
+        <label class="field"><span>كلمة المرور</span><input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••" /></label>
+        <label class="remember-row"><input id="remember-session" type="checkbox" /><span>إبقاء الجلسة مفتوحة وعدم الخروج</span></label>
+        <button id="btn-login" class="btn btn-primary btn-full" type="submit">دخول إلى النظام</button>
+        <button id="installLoginBtn" class="btn btn-install btn-full" type="button">حفظ في الجهاز (تثبيت كتطبيق)</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="appView" class="shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">ن</div>
+        <div>
+          <div style="font-weight:900;font-size:1.1rem;">مكتب النقل الكبير</div>
+          <div class="muted" id="sessionInfo">الواجهة الرئيسية</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="pill" id="netPill">فحص الشبكة...</span>
+        <span class="pill warn hidden" id="queuePill">معلق: 0</span>
+        <button class="btn btn-install" id="installTopBtn" type="button">حفظ في الجهاز</button>
+        <button class="btn btn-secondary hidden" id="homeBtn" type="button">الواجهة الرئيسية</button>
+        <button class="btn btn-secondary" id="logoutBtn" type="button">خروج</button>
+      </div>
+    </header>
+
+    <div id="lockBanner" class="alert warn hidden"></div>
+    <div id="installNotice" class="alert ok hidden"></div>
+
+    <section id="viewHome">
+      <div class="home-grid" id="homeTiles">
+        <button class="home-tile" type="button" data-open="viewSorting"><div class="home-code">FRZ</div><div class="home-title">قسم الفرزة</div><div class="home-sub">قائمة كاملة لفرزة القواطر وفرزة البوابير</div></button>
+        <button class="home-tile" type="button" data-open="viewRegister"><div class="home-code">REG</div><div class="home-title">تسجيل وتعديل البوابير والقواطر</div><div class="home-sub">المصدر الوحيد لتعديل بيانات المركبة</div></button>
+        <button class="home-tile" type="button" data-open="viewBookings"><div class="home-code">BKG</div><div class="home-title">قسم الحجوزات</div><div class="home-sub">بطاقة بيانات أفقية مقفلة + حجز / فك حجز</div></button>
+        <button class="home-tile" type="button" data-open="viewInquiry"><div class="home-code">INQ</div><div class="home-title">قسم الاستعلامات</div><div class="home-sub">بطاقة بيانات أفقية كاملة + سبب الحجز والفرزة الجديدة</div></button>
+        <button class="home-tile" type="button" data-open="viewConfirm"><div class="home-code">CNF</div><div class="home-title">قسم التأكيد</div><div class="home-sub">تأكيد البابور/القاطرة وإرجاعه أبيض على مسلسل جديد</div></button>
+        <button class="home-tile" type="button" data-open="viewCut"><div class="home-code">CFK</div><div class="home-title">قسم الفكوكات</div><div class="home-sub">سند طباعة لمرة واحدة + واتساب</div></button>
+        <button class="home-tile" type="button" data-open="viewEditFuk"><div class="home-code">EDK</div><div class="home-title">قسم تعديل الفكوكات</div><div class="home-sub">سبب التعديل وإعادة فتح الطباعة</div></button>
+        <button class="home-tile" type="button" data-open="viewLost"><div class="home-code">LFK</div><div class="home-title">قسم بدل فاقد الفك</div><div class="home-sub">تسجيل الفقدان وطباعة سند بدل فاقد</div></button>
+        <button class="home-tile" type="button" data-open="viewReturn"><div class="home-code">RFK</div><div class="home-title">قسم رجوع الفكوكات</div><div class="home-sub">إرجاع البابور إلى تسلسله السابق قبل القطع</div></button>
+        <button class="home-tile" type="button" data-open="viewAccounts"><div class="home-code">ACC</div><div class="home-title">أقسام الحسابات</div><div class="home-sub">القيود المالية والفواتير والطباعة</div></button>
+        <button class="home-tile" type="button" data-open="viewSettings"><div class="home-code">SET</div><div class="home-title">قسم الإعدادات</div><div class="home-sub">إدارة حسابات الموظفين وتخصيص الأقسام</div></button>
+      </div>
+    </section>
+
+    <section id="viewSorting" class="section-view hidden"><div class="card"><div class="section-head"><div><h2 style="margin:0;"><span class="section-abbr">FRZ</span>قسم الفرزة</h2><div class="muted" id="frzNote">قائمة كاملة — يُسمح بالتحميل للأبيض فقط.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" id="frzRefreshBtn" type="button">تحديث</button><button class="btn btn-secondary" id="frzBackBtn" type="button">الرجوع</button></div></div><div class="sub-tabs"><button class="sub-btn active" data-sub="trucks" type="button">صفحة فرزة القواطر</button><button class="sub-btn" data-sub="bawabeer" type="button">صفحة فرزة البوابير</button></div><div id="frzMsg" class="alert hidden"></div><div id="frzList"></div></div></section>
+    <section id="viewRegister" class="section-view hidden"><div class="card"><div class="section-head"><div><h2 style="margin:0;"><span class="section-abbr">REG</span>تسجيل وتعديل البوابير والقواطر</h2><div class="muted" id="regModeDesc">المكان الوحيد لتعديل بيانات المركبة (الاسم، النوع، المالك، الأرقام).</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button class="btn btn-secondary hidden" id="regCancelEditBtn" type="button">إلغاء التعديل</button><span class="pill" id="regModePill">وضع السيرفر</span></div></div><form id="regVehicleForm" class="grid-2"><label class="field"><span>الفئة</span><select id="regCategory" required><option value="قاطرة">قاطرة</option><option value="سكس">سكس</option><option value="بابور">بابور</option></select></label><label class="field"><span>النوع</span><select id="regKind" required><option value="سيكس">سيكس</option><option value="عادي">عادي</option></select></label><label class="field"><span>رقم الفرزة</span><input id="regSortingNum" type="text" required /></label><label class="field"><span>اسم البابور / السائق</span><input id="regDriver" type="text" required /></label><label class="field"><span>رقم لوحة البابور</span><input id="regBawabaNum" type="text" required /></label><label class="field"><span>اسم المالك</span><input id="regOwner" type="text" /></label><label class="field"><span>تلفون السائق</span><input id="regDriverPhone" type="tel" /></label><label class="field"><span>تلفون المالك</span><input id="regOwnerPhone" type="tel" /></label><div style="grid-column:1/-1;"><button class="btn btn-primary btn-full" id="regSubmitBtn" type="submit">تسجيل</button></div></form><div id="regMsg" class="alert hidden"></div><div id="regList"></div></div></section>
+    <section id="viewBookings" class="section-view hidden"><div class="card"><div class="section-head"><div><h2 style="margin:0;"><span class="section-abbr">BKG</span>قسم الحجوزات</h2><div class="muted">بيانات المركبة أفقية ومقفلة للقراءة فقط.</div></div></div><div class="search-row"><input id="bkSearchInput" type="text" placeholder="اكتب رقم البابور أو القاطرة..." /><button class="btn btn-primary" id="bkSearchBtn" type="button">بحث</button></div><div id="bkVehicleCard"></div><form id="bookingActionForm" class="grid-2" style="margin-top:12px;"><label class="field" style="grid-column:1/-1;"><span>سبب الحجز</span><input id="bkReason" type="text" required placeholder="مثال: حجز بأمر الإدارة" /></label><button class="btn btn-danger" id="bkHoldBtn" type="button">حجز البابور أو القاطرة</button><button class="btn btn-primary" id="bkReleaseBtn" type="button">فك الحجز</button></form><div id="bkMsg" class="alert hidden"></div><div id="bkHistory"></div></div></section>
+    <section id="viewInquiry" class="section-view hidden"><div class="card"><div class="section-head"><div><h2 style="margin:0;"><span class="section-abbr">INQ</span>قسم الاستعلامات</h2><div class="muted">بطاقة بيانات أفقية مرتبة + سبب الحجز والفرزة الجديدة.</div></div></div><div class="search-row"><input id="inqInput" type="text" placeholder="رقم البابور أو القاطرة..." /><button class="btn btn-primary" id="inqBtn" type="button">استعلام</button></div><div id="inqResult"></div></div></section>
+    <section id="viewConfirm" class="section-view hidden"><div class="card"><div class="section-head"><div><h2 style="margin:0;"><span class="section-abbr">CNF</span>قسم التأكيد</h2><div class="muted">تأكيد البابور/القاطرة وإرجاعه أبيض على مسلسل جديد.</div></div></div><div class="search-row"><input id="cnfInput" type="text" placeholder="رقم البابور أو القاطرة..." /><button class="btn btn-primary" id="cnfSearchBtn" type="button">بحث</button></div><div id="cnfCard"></div><div id="cnfMsg" class="alert hidden"></div></div></section>
+    <section id="viewCut" class="section-view hidden"><div class="card"><div class="section-head"><div><h2 style="margin:0;"><span class="section-abbr">CFK</span>قسم الفكوكات</h2><div class="muted">سند طباعة لمرة واحدة + واتساب.</div></div></div><div class="search-row"><input id="cfkInput" type="text" placeholder="رقم البابور..." /><button class="btn btn-primary" id="cfkSearchBtn" type="button">إظهار السند</button></div><div id="cfkMsg" class="alert hidden"></div><div id="cfkVoucherBox"></div></div></section>
+    <section id="viewEditFuk" class="section-view hidden"><div class="card"><div class="section-head"><div><h2 style="margin:0;"><span class="section-abbr">EDK</span>قسم تعديل الفكوكات</h2><div class="muted">سبب التعديل وإعادة فتح الطباعة.</div></div></div><div class="search-row"><input id="edkInput" type="text" placeholder="رقم البابور أو القاطرة..." /><button class="btn btn-primary" id="edkSearchBtn" type="button">بحث</button></div><div id="edkCard"></div><form id="edkForm" class="grid-2" style="margin-top:12px;"><label class="field" style="grid-column:1/-1;"><span>سبب التعديل</span><input id="edkReason" type="text" required placeholder="مثال: خطأ في بيانات الحمولة" /></label><div style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">موافق وإعادة فتح الطباعة</button></div></form><div id="edkMsg" class="alert hidden"></div></div></section>
+    <section id="viewLost" class="section-view hidden"><div class="card"><div class="section-head"><div><h2 style="margin:0;"><span class="section-abbr">LFK</span>قسم بدل فاقد الفك</h2><div class="muted">تسجيل الفقدان وطباعة سند بدل فاقد.</div></div></div><form id="lostForm" class="grid-2"><label class="field"><span>رقم البابور</span><input id="lostPlate" type="text" required /></label><label class="field"><span>الحمولة</span><input id="lostCargo" type="text" required /></label><label class="field"><span>بيانات إضافية</span><input id="lostDetails" type="text" /></label><label class="field"><span>سبب الفقدان</span><input id="lostReason" type="text" required /></label><div style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">موافق وطباعة بدل فاقد</button></div></form><div id="lostMsg" class="alert hidden"></div><div id="lostVoucherBox"></div></div></section>
+    <section id="viewReturn" class="section-view hidden"><div class="card"><div class="section-head"><div><h2 style="margin:0;"><span class="section-abbr">RFK</span>قسم رجوع الفكوكات</h2><div class="muted">إرجاع البابور إلى تسلسله السابق قبل القطع.</div></div></div><div class="search-row"><input id="rfkInput" type="text" placeholder="رقم البابور..." /><button class="btn btn-primary" id="rfkSearchBtn" type="button">بحث</button></div><div id="rfkCard"></div><div id="rfkMsg" class="alert hidden"></div></div></section>
+    <section id="viewAccounts" class="section-view hidden"><div class="card"><div class="section-head"><h2 style="margin:0;"><span class="section-abbr">ACC</span>أقسام الحسابات</h2><button class="btn btn-secondary" type="button" onclick="window.print()">طباعة</button></div><form id="accountForm" class="grid-2"><label class="field"><span>الجهة</span><input id="accParty" type="text" required /></label><label class="field"><span>المبلغ</span><input id="accAmount" type="number" step="0.01" required /></label><div style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">ترحيل</button></div></form><div id="accountsList"></div></div></section>
+    <section id="viewSettings" class="section-view hidden"><div class="card"><h2 style="margin:0 0 10px;"><span class="section-abbr">SET</span>قسم الإعدادات</h2><form id="createStaffForm" class="grid-2"><label class="field"><span>اسم المستخدم</span><input id="staffUsername" type="text" required /></label><label class="field"><span>الاسم الكامل</span><input id="staffFullName" type="text" required /></label><label class="field"><span>كلمة المرور</span><input id="staffPassword" type="password" required minlength="6" /></label><label class="field"><span>الصلاحية</span><select id="staffRole"><option value="staff">موظف</option><option value="tech_manager">مدير فني</option></select></label><label class="field" id="staffSectionField"><span>القسم المخصص للموظف</span><select id="staffSection"><option value="viewSorting">FRZ — قسم الفرزة</option><option value="viewRegister">REG — تسجيل البوابير والقواطر</option><option value="viewBookings">BKG — قسم الحجوزات</option><option value="viewInquiry">INQ — قسم الاستعلامات</option><option value="viewConfirm">CNF — قسم التأكيد</option><option value="viewCut">CFK — قسم الفكوكات</option><option value="viewEditFuk">EDK — قسم تعديل الفكوكات</option><option value="viewLost">LFK — قسم بدل فاقد الفك</option><option value="viewReturn">RFK — قسم رجوع الفكوكات</option><option value="viewAccounts">ACC — أقسام الحسابات</option></select></label><div style="grid-column:1/-1;"><button class="btn btn-primary" id="createStaffBtn" type="submit">إنشاء حساب موظف</button></div></form><div id="staffMsg" class="alert hidden"></div></div></section>
+  </div>
+
+  <div id="loadModal" class="modal-backdrop hidden"><div class="modal-card"><h3 style="margin:0 0 10px;">تحميل البابور</h3><form id="loadModalForm" class="login-form"><label class="field"><span>اسم الحمولة</span><input id="loadCargo" type="text" required /></label><label class="field"><span>اسم التاجر</span><input id="loadMerchant" type="text" required /></label><div style="display:flex;gap:8px;margin-top:6px;"><button class="btn btn-primary" type="submit">تحميل</button><button class="btn btn-secondary" type="button" id="closeLoadModal">إلغاء</button></div></form></div></div>
+  <div id="returnPageModal" class="modal-backdrop hidden"><div class="modal-card wide"><div class="section-head" style="margin-bottom:10px;padding-bottom:10px;"><div><h3 style="margin:0;">صفحة الرجوع</h3><div class="muted">إلغاء البابور يخرجه من هنا ويعيده وردي في آخر التسلسل.</div></div><button class="btn btn-secondary" type="button" id="closeReturnPageModal">إغلاق</button></div><div id="returnCandidatesList"></div></div></div>
+
+  <script>
+    const CONFIG = {
+      supabaseUrl: "https://qhvrryadgyecayzadwlx.supabase.co",
+      supabaseKey: "sb_publishable_UAeBoOoMbMMStjD9PEDAqQ_V_XhqNFo",
+      edgeFunction: "quick-api",
+      usernameDomain: "office.local",
+      keys: {
+        offlineCache: "offline_user_cache_v1", rememberFlag: "office_remember_session_v1",
+        frzData: "office_frz_unified_v1", regCache: "office_registered_vehicles_v1",
+        pendingBawabeerQueue: "office_pending_bawabeer_queue_v1", modules: "office_all_sections_v1",
+      },
+    };
+    const SECTION_LABELS = {
+      viewSorting: "FRZ — قسم الفرزة", viewRegister: "REG — تسجيل البوابير والقواطر", viewBookings: "BKG — قسم الحجوزات",
+      viewInquiry: "INQ — قسم الاستعلامات", viewConfirm: "CNF — قسم التأكيد", viewCut: "CFK — قسم الفكوكات",
+      viewEditFuk: "EDK — قسم تعديل الفكوكات", viewLost: "LFK — قسم بدل فاقد الفك", viewReturn: "RFK — قسم رجوع الفكوكات",
+      viewAccounts: "ACC — أقسام الحسابات",
+    };
+    const $ = (id) => document.getElementById(id);
+    const makeId = () => `id_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+    const state = {
+      session: null, serverOnline: false, activeView: "viewHome", activeCategory: "trucks",
+      activeLoadId: null, editingVehicleId: null, pendingReturnIds: [], selectedBkId: null,
+      selectedEdkId: null, selectedRfkId: null, syncing: false, deferredInstallPrompt: null, supabase: null,
+    };
+
+    function setupManifest() {
+      try {
+        const manifest = {
+          name: "مكتب النقل الكبير", short_name: "النقل الكبير", start_url: "./", scope: "./",
+          display: "standalone", background_color: "#0b1120", theme_color: "#10b981", dir: "rtl", lang: "ar",
+        };
+        const url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+        const link = document.createElement("link");
+        link.rel = "manifest"; link.href = url;
+        document.head.appendChild(link);
+      } catch {}
+
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      if (isStandalone) { $("installLoginBtn").classList.add("hidden"); $("installTopBtn").classList.add("hidden"); }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault(); state.deferredInstallPrompt = e;
+        $("installLoginBtn").classList.remove("hidden"); $("installTopBtn").classList.remove("hidden");
+      });
+
+      const triggerInstall = async () => {
+        if (state.deferredInstallPrompt) {
+          state.deferredInstallPrompt.prompt();
+          const choice = await state.deferredInstallPrompt.userChoice.catch(() => null);
+          state.deferredInstallPrompt = null;
+          if (choice?.outcome === "accepted") {
+            $("installNotice").textContent = "تم حفظ التطبيق في الجهاز. افتحه من الشاشة الرئيسية.";
+            $("installNotice").style.display = "block";
+            $("installLoginBtn").classList.add("hidden"); $("installTopBtn").classList.add("hidden");
+          }
+          return;
+        }
+        const msg = "لحفظ النظام كتطبيق: افتح قائمة كروم (⋮) ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».";
+        if (!document.body.classList.contains("login-page")) { $("installNotice").textContent = msg; $("installNotice").style.display = "block"; }
+        else showAlert($("login-error"), msg, "warn");
+      };
+      $("installLoginBtn").addEventListener("click", triggerInstall);
+      $("installTopBtn").addEventListener("click", triggerInstall);
+    }
+
+    async function loadSupabaseClient() {
+      const urls = [
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
+        "https://esm.sh/@supabase/supabase-js@2",
+      ];
+      for (const u of urls) {
+        try {
+          const mod = await import(u);
+          if (mod?.createClient) {
+            state.supabase = mod.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
+            return;
+          }
+        } catch {}
+      }
+    }
+
+    const Storage = {
+      read(k, f) { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(f)); } catch { return f; } },
+      write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    };
+    const AuthHelper = {
+      clean(v) { return v.trim().toLowerCase().replace(/\s+/g, ""); },
+      username(v) { const c = this.clean(v); return c.includes("@") ? c.split("@")[0] : c; },
+      email(v) { const c = this.clean(v); return c.includes("@") ? c : `${c}@${CONFIG.usernameDomain}`; },
+      async hash(u, p) {
+        if (crypto?.subtle && window.isSecureContext) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${this.username(u)}:${p}`));
+          return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+        return `${this.username(u)}:${p}`;
+      },
+    };
+    function showAlert(el, text, type = "err") { el.textContent = text; el.classList.remove("ok", "warn", "hidden"); if (type === "ok") el.classList.add("ok"); if (type === "warn") el.classList.add("warn"); el.style.display = "block"; }
+    function hideAlert(el) { el.style.display = "none"; el.classList.add("hidden"); }
+    function detectBucket(c = "") { const t = String(c).toLowerCase(); return (t.includes("بابور") || t.includes("باجور")) ? "bawabeer" : "trucks"; }
+    function daysSince(iso) { return iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000)) : 0; }
+    function getVehicleState(v) { return v.held ? "red" : (v.color === "pink" ? "pink" : (v.color === "green" ? "green" : "white")); }
+    function canPeelVehicle(v) { return getVehicleState(v) === "white"; }
+    function getDefaultViewForSession() { return !state.session || state.session.role === "tech_manager" ? "viewHome" : (SECTION_LABELS[state.session.assignedSection] ? state.session.assignedSection : "viewSorting"); }
+    function syncStaffSectionInput() { const isStaff = $("staffRole").value === "staff"; $("staffSection").disabled = !isStaff; $("staffSectionField").style.opacity = isStaff ? "1" : "0.55"; }
+    function formatStamp(iso) { const d = iso ? new Date(iso) : new Date(); return `${new Intl.DateTimeFormat("ar-YE", { hour: "numeric", minute: "2-digit", hour12: true }).format(d)} • ${new Intl.DateTimeFormat("ar-YE", { weekday: "long" }).format(d)}`; }
+
+    function mergeRegisteredIntoFrz() {
+      const frz = Storage.read(CONFIG.keys.frzData, []), byId = new Map(frz.map((r) => [r.id, r])), reg = Storage.read(CONFIG.keys.regCache, []);
+      for (const s of reg) {
+        const id = String(s.id || s.bawabaNum); if (!id || !s.bawabaNum) continue;
+        const prev = byId.get(id);
+        byId.set(id, {
+          id, category: detectBucket(s.category), categoryLabel: s.category || prev?.categoryLabel || "بابور",
+          vehicleKind: s.kind || prev?.vehicleKind || "عادي", driver: s.driver || "بابور",
+          owner: s.owner ?? prev?.owner ?? "-", driverPhone: s.driverPhone ?? prev?.driverPhone ?? "-", ownerPhone: s.ownerPhone ?? prev?.ownerPhone ?? "-",
+          sortingNumber: prev?.sortingNumber || s.sortingNumber || s.bawabaNum, plate: String(s.bawabaNum),
+          days: typeof s.days === "number" ? s.days : daysSince(s.createdAt), confirmed: prev?.confirmed ?? true,
+          color: prev?.color || "white", held: prev?.held || false, holdReason: prev?.holdReason || "",
+          loadCount: prev?.loadCount || 0, lastLoadAt: prev?.lastLoadAt || null, loadInfo: prev?.loadInfo || null,
+          markedAt: prev?.markedAt || s.createdAt || new Date().toISOString(), voucherPrinted: prev?.voucherPrinted || false,
+          editReason: prev?.editReason || "", previousIndex: prev?.previousIndex ?? null,
+        });
+      }
+      const merged = [...byId.values()]; Storage.write(CONFIG.keys.frzData, merged); return merged;
+    }
+    function findVehicleByQuery(q) { const c = String(q || "").trim(); if (!c) return null; return mergeRegisteredIntoFrz().find((r) => String(r.plate) === c || String(r.sortingNumber) === c || String(r.driver).includes(c)) || null; }
+    function nextSerialNumber(all) { const nums = all.map((r) => Number(r.sortingNumber)).filter(Number.isFinite); return String((nums.length ? Math.max(...nums) : 0) + 1); }
+
+    function renderVehicleSheet(v, extraBoxes = []) {
+      if (!v) return `<div class="muted">لم يتم العثور على مركبة.</div>`;
+      const st = getVehicleState(v);
+      const pill = st === "red" ? `<span class="pill off">محجوز (أحمر)</span>` : (st === "pink" ? `<span class="pill pink">وردي (ممنوع التقشير)</span>` : (st === "green" ? `<span class="pill">محمّل (أخضر)</span>` : `<span class="pill white">أبيض (جاهز)</span>`));
+      const regBoxes = [
+        ["اسم السائق / البابور", v.driver || "-"], ["النوع", v.vehicleKind || "عادي"],
+        ["الفئة", v.categoryLabel || (v.category === "bawabeer" ? "بابور" : "قاطرة")], ["اسم المالك", v.owner || "-"],
+        ["رقم اللوحة", v.plate || "-"], ["رقم الفرزة", v.sortingNumber || "-"],
+        ["تلفون السائق", v.driverPhone || "-"], ["تلفون المالك", v.ownerPhone || "-"],
+      ];
+      return `<div class="vehicle-sheet"><div class="vehicle-sheet-head"><div><strong>بطاقة بيانات المركبة (عرض أفقي — مقفلة للقراءة فقط)</strong><div class="muted">التعديل من قسم REG فقط.</div></div>${pill}</div><div class="meta-grid">${regBoxes.map(([l, val]) => `<div class="meta-box reg-bold"><div class="meta-label"><span>${l}</span><span class="meta-lock">مقفل</span></div><div class="meta-value">${val}</div></div>`).join("")}${extraBoxes.map(([l, val]) => `<div class="meta-box"><div class="meta-label"><span>${l}</span><span class="meta-lock">مقفل</span></div><div class="meta-value">${val}</div></div>`).join("")}</div></div>`;
+    }
+
+    async function checkServerReachable() {
+      if (!navigator.onLine) return false;
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 5000);
+      try { const res = await fetch(`${CONFIG.supabaseUrl}/auth/v1/health`, { headers: { apikey: CONFIG.supabaseKey }, signal: ctrl.signal }); clearTimeout(timer); return res.ok || res.status < 500; }
+      catch { clearTimeout(timer); return false; }
+    }
+
+    async function pushBawabaToServer(item) {
+      if (!state.supabase) throw new Error("no_client");
+      const { error } = await state.supabase.from("bawabeer_entries").upsert({
+        client_temp_id: item.id, truck_number: item.bawabaNum, truck_type: item.category, vehicle_kind: item.kind,
+        sorting_number: item.sortingNumber, driver_name: item.driver, owner_name: item.owner || null,
+        driver_phone: item.driverPhone || null, owner_phone: item.ownerPhone || null,
+        created_by: state.session?.userId || null, created_at: item.createdAt,
+      }, { onConflict: "client_temp_id" });
+      if (error) throw error;
+    }
+
+    async function flushPendingBawabeer() {
+      if (state.syncing || !state.serverOnline || !state.supabase) return;
+      const queue = Storage.read(CONFIG.keys.pendingBawabeerQueue, []); if (!queue.length) return;
+      const { data } = await state.supabase.auth.getSession(); if (!data?.session) return;
+      state.syncing = true; const remaining = [], reg = Storage.read(CONFIG.keys.regCache, []);
+      for (const item of queue) {
+        try { await pushBawabaToServer(item); const idx = reg.findIndex((r) => r.id === item.id); if (idx !== -1) reg[idx].synced = true; }
+        catch { remaining.push(item); }
+      }
+      Storage.write(CONFIG.keys.regCache, reg); Storage.write(CONFIG.keys.pendingBawabeerQueue, remaining);
+      state.syncing = false; renderRegList(); renderQueueBadge();
+    }
+    function renderQueueBadge() { const q = Storage.read(CONFIG.keys.pendingBawabeerQueue, []); $("queuePill").textContent = `معلق: ${q.length}`; $("queuePill").classList.toggle("hidden", q.length === 0); }
+
+    function applyAccess() {
+      if (!state.session) { document.body.classList.add("login-page"); $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden"); return; }
+      const online = state.serverOnline, isManager = state.session.role === "tech_manager", assignedSection = getDefaultViewForSession();
+      if (!isManager && state.activeView !== assignedSection) state.activeView = assignedSection;
+      if (!online && state.activeView !== "viewRegister") state.activeView = "viewRegister";
+      $("homeBtn").classList.toggle("hidden", !isManager || state.activeView === "viewHome");
+      $("viewHome").classList.toggle("hidden", !isManager || state.activeView !== "viewHome");
+      document.querySelectorAll(".section-view").forEach((v) => v.classList.toggle("hidden", v.id !== state.activeView));
+      document.querySelectorAll(".home-tile").forEach((tile) => {
+        const target = tile.dataset.open, allowedByRole = isManager || target === assignedSection, allowedByNet = online || target === "viewRegister";
+        tile.classList.toggle("hidden", !isManager && !allowedByRole); tile.disabled = !(allowedByRole && allowedByNet);
+      });
+      $("regModePill").textContent = online ? "وضع السيرفر" : "محلي في الجهاز"; $("regModePill").className = online ? "pill" : "pill warn";
+      $("lockBanner").style.display = (!online || !isManager) ? "block" : "none";
+      if (!online) $("lockBanner").textContent = "السيرفر مفصول: متاح فقط قسم تسجيل البوابير محلياً.";
+      else if (!isManager) $("lockBanner").textContent = `حسابك مخصص لقسم واحد فقط: ${SECTION_LABELS[assignedSection] || assignedSection}.`;
+      $("createStaffBtn").disabled = !(online && isManager); syncStaffSectionInput(); renderQueueBadge();
+    }
+
+    function openView(viewId) {
+      if (!state.session) return applyAccess();
+      const isManager = state.session.role === "tech_manager";
+      state.activeView = (!state.serverOnline && viewId !== "viewRegister") ? ((!isManager && state.session.assignedSection === "viewRegister") ? "viewRegister" : getDefaultViewForSession()) : ((!isManager && viewId !== state.session.assignedSection) ? getDefaultViewForSession() : viewId);
+      applyAccess();
+      if (state.activeView === "viewSorting") renderFrzList();
+      if (state.activeView === "viewRegister") renderRegList();
+    }
+
+    function renderFrzList() {
+      const rows = mergeRegisteredIntoFrz().filter((r) => r.category === state.activeCategory);
+      $("frzNote").textContent = state.activeCategory === "trucks" ? `قائمة فرزة القواطر الكاملة (${rows.length})` : `قائمة فرزة البوابير الكاملة (${rows.length})`;
+      if (!rows.length) return ($("frzList").innerHTML = `<div class="muted">لا توجد مركبات في هذه الفرزة.</div>`);
+      $("frzList").innerHTML = `<div class="frz-table-wrap"><table class="frz-table"><thead><tr><th>رقم الفرزة</th><th>رقم اللوحة</th><th>اسم السائق / البابور</th><th>النوع</th><th>الأيام المنتظرة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>${rows.map((r) => {
+        const st = getVehicleState(r), cls = st === "red" ? "row-red" : (st === "pink" ? "row-pink" : (st === "green" ? "row-green" : "row-white"));
+        const txt = st === "red" ? "محجوز (أحمر)" : (st === "pink" ? "وردي (ممنوع)" : (st === "green" ? "محمّل (أخضر)" : "أبيض (جاهز)"));
+        return `<tr class="${cls}"><td><strong>${r.sortingNumber}</strong></td><td><strong>${r.plate}</strong></td><td><strong>${r.driver}</strong></td><td>${r.vehicleKind || "عادي"}</td><td>${r.days} يوم</td><td><span class="muted">${txt}</span></td><td>${st === "white" ? `<button class="btn btn-primary" type="button" data-load="${r.id}">تحميل</button>` : `<button class="btn btn-secondary" type="button" disabled>تحميل</button>`}</td></tr>`;
+      }).join("")}</tbody></table></div>`;
+      document.querySelectorAll("[data-load]").forEach((btn) => { btn.onclick = () => { const item = Storage.read(CONFIG.keys.frzData, []).find((x) => x.id === btn.dataset.load); if (!item || !canPeelVehicle(item)) return showAlert($("frzMsg"), "التحميل للأبيض فقط.", "err"); state.activeLoadId = item.id; $("loadCargo").value = item.loadInfo?.cargo || ""; $("loadMerchant").value = item.loadInfo?.merchant || ""; $("loadModal").classList.remove("hidden"); }; });
+    }
+
+    $("loadModalForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const all = Storage.read(CONFIG.keys.frzData, []), item = all.find((x) => x.id === state.activeLoadId);
+      if (!item || !canPeelVehicle(item)) return;
+      item.loadInfo = { cargo: $("loadCargo").value.trim(), merchant: $("loadMerchant").value.trim() }; item.confirmed = true; item.color = "green"; item.loadCount = (item.loadCount || 0) + 1; item.lastLoadAt = new Date().toISOString(); item.markedAt = item.lastLoadAt;
+      Storage.write(CONFIG.keys.frzData, all); $("loadModal").classList.add("hidden"); renderFrzList(); showAlert($("frzMsg"), `تم تحميل ${item.driver}.`, "ok");
+    });
+    $("closeLoadModal").addEventListener("click", () => $("loadModal").classList.add("hidden"));
+
+    function openReturnPage(ids) { const bucket = Storage.read(CONFIG.keys.frzData, []).filter((r) => r.category === state.activeCategory); state.pendingReturnIds = ids?.length ? ids : bucket.map((r) => r.id); renderReturnCandidates(); $("returnPageModal").classList.remove("hidden"); }
+    function renderReturnCandidates() {
+      const list = Storage.read(CONFIG.keys.frzData, []).filter((r) => state.pendingReturnIds.includes(r.id));
+      $("returnCandidatesList").innerHTML = list.length ? list.map((r) => `<div class="return-row"><div class="return-main"><strong>الاسم: ${r.driver}</strong><span class="muted">الرقم: ${r.plate}</span><button class="btn btn-danger" type="button" data-cancel-return="${r.id}">إلغاء</button></div><span class="pill warn">${formatStamp(r.markedAt)}</span></div>`).join("") : `<div class="muted">لا توجد عناصر.</div>`;
+      document.querySelectorAll("[data-cancel-return]").forEach((btn) => { btn.onclick = () => { const allRows = Storage.read(CONFIG.keys.frzData, []), idx = allRows.findIndex((x) => x.id === btn.dataset.cancelReturn); if (idx === -1) return; const [item] = allRows.splice(idx, 1); item.previousIndex = idx; item.color = "pink"; item.confirmed = false; item.sortingNumber = nextSerialNumber(allRows); allRows.push(item); Storage.write(CONFIG.keys.frzData, allRows); state.pendingReturnIds = state.pendingReturnIds.filter((x) => x !== item.id); renderReturnCandidates(); renderFrzList(); }; });
+    }
+
+    function renderBookingCard(v) { state.selectedBkId = v?.id || null; $("bkReason").value = ""; $("bkVehicleCard").innerHTML = renderVehicleSheet(v, v ? [["حالة الحجز", v.held ? "محجوز (أحمر)" : "غير محجوز"], ["حالة التأكيد", v.confirmed ? "مؤكد" : "غير مؤكد"]] : []); }
+    $("bkSearchBtn").addEventListener("click", () => renderBookingCard(findVehicleByQuery($("bkSearchInput").value)));
+    function applyHoldState(held) { if (!state.selectedBkId) return; const reason = $("bkReason").value.trim(); if (!reason) return; const all = Storage.read(CONFIG.keys.frzData, []), v = all.find((x) => x.id === state.selectedBkId); if (!v) return; v.held = held; v.holdReason = reason; if (!held && v.color !== "pink") v.color = "white"; Storage.write(CONFIG.keys.frzData, all); renderBookingCard(v); showAlert($("bkMsg"), held ? "تم الحجز." : "تم فك الحجز.", "ok"); }
+    $("bkHoldBtn").addEventListener("click", () => applyHoldState(true)); $("bkReleaseBtn").addEventListener("click", () => applyHoldState(false));
+
+    $("inqBtn").addEventListener("click", () => {
+      const v = findVehicleByQuery($("inqInput").value);
+      if (!v) return ($("inqResult").innerHTML = `<div class="alert">لم يتم العثور.</div>`);
+      $("inqResult").innerHTML = renderVehicleSheet(v, [["حالة الحجز", v.held ? "محجوز (أحمر)" : "غير محجوز"], ["سبب الحجز", v.held ? (v.holdReason || "غير محدد") : "لا يوجد"], ["عدد مرات التحميل", String(v.loadCount || 0)], ["آخر تحميلة", v.lastLoadAt ? formatStamp(v.lastLoadAt) : "لا يوجد"], ["اسم التاجر", v.loadInfo?.merchant || "-"], ["الحمولة", v.loadInfo?.cargo || "-"], ["رقم فرزة جديد تسلسلي", nextSerialNumber(Storage.read(CONFIG.keys.frzData, []))]]);
+    });
+
+    function renderConfirmCard(v) {
+      if (!v) return ($("cnfCard").innerHTML = `<div class="muted">لم يتم العثور.</div>`);
+      $("cnfCard").innerHTML = `${renderVehicleSheet(v, [["حالة التأكيد", v.confirmed ? "مؤكد" : "غير مؤكد"]])}<div style="margin-top:10px;display:flex;justify-content:flex-end;"><button class="btn btn-primary" id="doConfirmBtn" type="button">تأكيد</button></div>`;
+      $("doConfirmBtn").onclick = () => { const all = Storage.read(CONFIG.keys.frzData, []), item = all.find((x) => x.id === v.id); if (!item || item.held) return showAlert($("cnfMsg"), "تعذر التأكيد.", "err"); item.confirmed = true; item.color = "white"; item.sortingNumber = nextSerialNumber(all); Storage.write(CONFIG.keys.frzData, all); renderConfirmCard(item); showAlert($("cnfMsg"), `تم التأكيد (${item.sortingNumber}).`, "ok"); };
+    }
+    $("cnfSearchBtn").addEventListener("click", () => renderConfirmCard(findVehicleByQuery($("cnfInput").value)));
+
+    function renderVoucher(v) {
+      if (!v) return ($("cfkVoucherBox").innerHTML = `<div class="muted">لم يتم العثور.</div>`);
+      const markStatus = v.confirmed ? "مؤشر" : "مش مؤشر", printed = Boolean(v.voucherPrinted);
+      $("cfkVoucherBox").innerHTML = `<div id="cfkPrintArea">${renderVehicleSheet(v, [["حالة التأشير", markStatus], ["الحمولة", v.loadInfo?.cargo || "-"], ["التاجر", v.loadInfo?.merchant || "-"], ["الطباعة", printed ? "مطبوع" : "متاح"]])}<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button class="btn btn-primary" id="cfkPrintOnceBtn" type="button" ${printed ? "disabled" : ""}>طباعة</button><button class="btn btn-whatsapp" id="cfkWaBtn" type="button">واتساب</button></div></div>`;
+      $("cfkPrintOnceBtn").onclick = () => { const all = Storage.read(CONFIG.keys.frzData, []), item = all.find((x) => x.id === v.id); if (!item || item.voucherPrinted) return; item.voucherPrinted = true; Storage.write(CONFIG.keys.frzData, all); $("cfkPrintArea").classList.add("print-target"); window.print(); $("cfkPrintArea").classList.remove("print-target"); renderVoucher(item); };
+      $("cfkWaBtn").onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent(`سند فكوك: ${v.driver} | رقم: ${v.plate} | ${markStatus}`)}`, "_blank");
+    }
+    $("cfkSearchBtn").addEventListener("click", () => renderVoucher(findVehicleByQuery($("cfkInput").value)));
+
+    $("edkSearchBtn").addEventListener("click", () => { const v = findVehicleByQuery($("edkInput").value); state.selectedEdkId = v?.id || null; $("edkCard").innerHTML = renderVehicleSheet(v, v ? [["آخر سبب تعديل", v.editReason || "-"]] : []); });
+    $("edkForm").addEventListener("submit", (e) => { e.preventDefault(); const all = Storage.read(CONFIG.keys.frzData, []), v = all.find((x) => x.id === state.selectedEdkId); if (!v) return; v.editReason = $("edkReason").value.trim(); v.voucherPrinted = false; Storage.write(CONFIG.keys.frzData, all); e.target.reset(); showAlert($("edkMsg"), "تم إعادة فتح الطباعة.", "ok"); });
+
+    $("lostForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const plate = $("lostPlate").value.trim(), matched = findVehicleByQuery(plate);
+      $("lostVoucherBox").innerHTML = `<div id="lostPrintArea">${renderVehicleSheet(matched || { driver: "-", vehicleKind: "-", categoryLabel: "-", owner: "-", plate, sortingNumber: "-", driverPhone: "-", ownerPhone: "-" }, [["الحمولة", $("lostCargo").value.trim()], ["بيانات إضافية", $("lostDetails").value.trim() || "-"], ["سبب الفقدان", $("lostReason").value.trim()]])}<div class="no-print" style="margin-top:10px;"><button class="btn btn-primary" type="button" id="lostPrintBtn">طباعة بدل فاقد</button></div></div>`;
+      $("lostPrintBtn").onclick = () => { $("lostPrintArea").classList.add("print-target"); window.print(); $("lostPrintArea").classList.remove("print-target"); };
+      e.target.reset();
+    });
+
+    function renderRfkCard(v) {
+      state.selectedRfkId = v?.id || null;
+      if (!v) return ($("rfkCard").innerHTML = `<div class="muted">لم يتم العثور.</div>`);
+      $("rfkCard").innerHTML = `${renderVehicleSheet(v)}<div style="margin-top:10px;display:flex;justify-content:flex-end;"><button class="btn btn-primary" id="doRfkBtn" type="button">رجوع</button></div>`;
+      $("doRfkBtn").onclick = () => { const all = Storage.read(CONFIG.keys.frzData, []), idx = all.findIndex((x) => x.id === v.id); if (idx === -1) return; const [item] = all.splice(idx, 1); item.color = "white"; item.voucherPrinted = false; all.splice(typeof item.previousIndex === "number" ? item.previousIndex : 0, 0, item); Storage.write(CONFIG.keys.frzData, all); showAlert($("rfkMsg"), "تم الإرجاع.", "ok"); };
+    }
+    $("rfkSearchBtn").addEventListener("click", () => renderRfkCard(findVehicleByQuery($("rfkInput").value)));
+
+    function resetRegForm() { state.editingVehicleId = null; $("regVehicleForm").reset(); $("regSubmitBtn").textContent = "تسجيل"; $("regCancelEditBtn").classList.add("hidden"); }
+    $("regCancelEditBtn").addEventListener("click", resetRegForm);
+    $("regVehicleForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); if (!state.session) return applyAccess();
+      const reg = Storage.read(CONFIG.keys.regCache, []), existing = state.editingVehicleId ? reg.find((r) => r.id === state.editingVehicleId) : null;
+      const item = { id: existing ? existing.id : makeId(), category: $("regCategory").value, kind: $("regKind").value, sortingNumber: $("regSortingNum").value.trim(), driver: $("regDriver").value.trim(), bawabaNum: $("regBawabaNum").value.trim(), owner: $("regOwner").value.trim(), driverPhone: $("regDriverPhone").value.trim(), ownerPhone: $("regOwnerPhone").value.trim(), createdAt: existing ? existing.createdAt : new Date().toISOString(), synced: false };
+      if (existing) reg[reg.findIndex((r) => r.id === existing.id)] = item; else reg.unshift(item);
+      Storage.write(CONFIG.keys.regCache, reg); mergeRegisteredIntoFrz();
+      const online = await checkServerReachable(); state.serverOnline = online;
+      if (online && state.supabase) {
+        try { await pushBawabaToServer(item); item.synced = true; Storage.write(CONFIG.keys.regCache, reg); showAlert($("regMsg"), "تم الحفظ في السيرفر.", "ok"); }
+        catch { const q = Storage.read(CONFIG.keys.pendingBawabeerQueue, []); q.push(item); Storage.write(CONFIG.keys.pendingBawabeerQueue, q); showAlert($("regMsg"), "تم الحفظ محلياً.", "warn"); }
+      } else { const q = Storage.read(CONFIG.keys.pendingBawabeerQueue, []); q.push(item); Storage.write(CONFIG.keys.pendingBawabeerQueue, q); showAlert($("regMsg"), "تم الحفظ محلياً.", "warn"); }
+      resetRegForm(); renderRegList(); renderQueueBadge();
+    });
+
+    function renderRegList() {
+      const reg = Storage.read(CONFIG.keys.regCache, []);
+      $("regList").innerHTML = reg.length ? reg.map((r) => `<div class="entry-card"><div><strong>${r.driver}</strong><div class="muted">الفرزة: ${r.sortingNumber} • اللوحة: ${r.bawabaNum} • ${r.category} (${r.kind})</div></div><div style="display:flex;gap:8px;"><span class="pill ${r.synced ? "" : "warn"}">${r.synced ? "في السيرفر" : "محلي"}</span><button class="btn btn-secondary" type="button" data-edit-reg="${r.id}">تعديل</button></div></div>`).join("") : `<div class="muted" style="margin-top:10px;">لا توجد تسجيلات.</div>`;
+      document.querySelectorAll("[data-edit-reg]").forEach((btn) => { btn.onclick = () => { const item = Storage.read(CONFIG.keys.regCache, []).find((x) => x.id === btn.dataset.editReg); if (!item) return; state.editingVehicleId = item.id; $("regCategory").value = item.category; $("regKind").value = item.kind; $("regSortingNum").value = item.sortingNumber; $("regDriver").value = item.driver; $("regBawabaNum").value = item.bawabaNum; $("regOwner").value = item.owner || ""; $("regDriverPhone").value = item.driverPhone || ""; $("regOwnerPhone").value = item.ownerPhone || ""; $("regSubmitBtn").textContent = "حفظ التعديل"; $("regCancelEditBtn").classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); }; });
+    }
+
+    $("accountForm").addEventListener("submit", (e) => { e.preventDefault(); const m = Storage.read(CONFIG.keys.modules, {}); m.accounts = m.accounts || []; m.accounts.unshift({ party: $("accParty").value.trim(), amount: $("accAmount").value }); Storage.write(CONFIG.keys.modules, m); $("accountsList").innerHTML = m.accounts.map((a) => `<div class="entry-card"><strong>${a.party}</strong><span class="pill">${a.amount}</span></div>`).join(""); e.target.reset(); });
+    document.querySelectorAll(".home-tile").forEach((t) => t.addEventListener("click", () => openView(t.dataset.open)));
+    $("homeBtn").addEventListener("click", () => openView("viewHome"));
+    $("staffRole").addEventListener("change", syncStaffSectionInput);
+    document.querySelectorAll(".sub-btn").forEach((btn) => btn.addEventListener("click", () => { document.querySelectorAll(".sub-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); state.activeCategory = btn.dataset.sub; renderFrzList(); }));
+    $("frzRefreshBtn").addEventListener("click", async () => { await refreshNet(); renderFrzList(); showAlert($("frzMsg"), "تم التحديث.", "ok"); });
+    $("frzBackBtn").addEventListener("click", () => openReturnPage([]));
+    $("closeReturnPageModal").addEventListener("click", () => $("returnPageModal").classList.add("hidden"));
+
+    async function refreshNet() {
+      const ok = await checkServerReachable(); state.serverOnline = ok;
+      $("netPill").textContent = ok ? "السيرفر متصل" : "السيرفر مفصول"; $("netPill").classList.toggle("off", !ok);
+      applyAccess();
+      if (ok && state.session) { await flushPendingBawabeer(); if (state.activeView === "viewSorting") renderFrzList(); }
+    }
+
+    async function enterApp() {
+      if (!state.session) return applyAccess();
+      state.activeView = getDefaultViewForSession();
+      document.body.classList.remove("login-page"); $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
+      $("sessionInfo").textContent = `${state.session.fullName} (${state.session.role === "tech_manager" ? "مدير فني" : `موظف • ${SECTION_LABELS[state.session.assignedSection] || "قسم مخصص"}`})`;
+      await refreshNet();
+      if (state.activeView === "viewSorting") renderFrzList();
+      if (state.activeView === "viewRegister") renderRegList();
+    }
+
+    $("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault(); hideAlert($("login-error"));
+      const raw = $("login-username").value, username = AuthHelper.username(raw), email = AuthHelper.email(raw), password = $("login-password").value;
+      const cached = Storage.read(CONFIG.keys.offlineCache, null), credHash = await AuthHelper.hash(username, password);
+      if (cached && cached.role === "tech_manager" && cached.username === username && cached.credHash === credHash) {
+        state.session = { mode: "offline", userId: cached.userId, username: cached.username, fullName: cached.fullName, role: cached.role, assignedSection: null };
+        return enterApp();
+      }
+      if (!state.supabase) return showAlert($("login-error"), "تعذر تحميل مكتبة الاتصال بالإنترنت. تحقق من الشبكة أو استخدم الحساب المحفوظ.", "err");
+      showAlert($("login-error"), `جاري التحقق (${email})...`, "warn");
+      try {
+        const { data, error } = await state.supabase.auth.signInWithPassword({ email, password });
+        if (error) return showAlert($("login-error"), `تعذر الدخول: ${error.message}`, "err");
+        const { data: profile, error: pErr } = await state.supabase.from("office_users").select("full_name, role, active, assigned_section").or(`id.eq.${data.user.id},user_id.eq.${data.user.id}`).maybeSingle();
+        const role = profile?.role || (username === "admin" ? "tech_manager" : "staff");
+        const assignedSection = role === "tech_manager" ? null : (profile?.assigned_section || data.user.user_metadata?.assigned_section || "viewSorting");
+        if (pErr || profile?.active === false) { await state.supabase.auth.signOut(); return showAlert($("login-error"), "الحساب موقوف.", "err"); }
+        const remember = $("remember-session").checked; Storage.write(CONFIG.keys.rememberFlag, remember);
+        if (remember) Storage.write(CONFIG.keys.offlineCache, { userId: data.user.id, username, fullName: profile?.full_name || username, role, assignedSection, credHash });
+        state.session = { mode: "online", userId: data.user.id, username, fullName: profile?.full_name || username, role, assignedSection };
+        hideAlert($("login-error")); await enterApp();
+      } catch (err) { showAlert($("login-error"), `تعذر الاتصال: ${err?.message || "خطأ"}`, "err"); }
+    });
+
+    $("createStaffForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); if (state.session?.role !== "tech_manager" || !state.supabase) return;
+      try {
+        const { data } = await state.supabase.auth.getSession(), username = AuthHelper.username($("staffUsername").value), role = $("staffRole").value, assignedSection = role === "tech_manager" ? null : $("staffSection").value;
+        const res = await fetch(`${CONFIG.supabaseUrl}/functions/v1/${CONFIG.edgeFunction}`, { method: "POST", headers: { "Content-Type": "application/json", apikey: CONFIG.supabaseKey, Authorization: `Bearer ${data?.session?.access_token}` }, body: JSON.stringify({ action: "create_staff", username, email: `${username}@${CONFIG.usernameDomain}`, full_name: $("staffFullName").value.trim(), password: $("staffPassword").value, role, assigned_section: assignedSection }) });
+        const json = await res.json().catch(() => ({})); if (!res.ok) throw new Error(json?.error || `خطأ ${res.status}`);
+        showAlert($("staffMsg"), "تم إنشاء الحساب.", "ok"); e.target.reset(); syncStaffSectionInput();
+      } catch (err) { showAlert($("staffMsg"), err.message, "err"); }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => { if (state.session?.mode === "online" && state.supabase) await state.supabase.auth.signOut().catch(() => {}); state.session = null; applyAccess(); });
+    window.addEventListener("online", refreshNet); window.addEventListener("offline", refreshNet);
+
+    (async () => {
+      try {
+        setupManifest(); syncStaffSectionInput();
+        $("remember-session").checked = Storage.read(CONFIG.keys.rememberFlag, false);
+        await loadSupabaseClient();
+        if ($("remember-session").checked && state.supabase) {
+          const { data } = await state.supabase.auth.getSession();
+          if (data?.session?.user) {
+            const u = data.session.user;
+            const { data: profile } = await state.supabase.from("office_users").select("full_name, role, active, assigned_section").or(`id.eq.${u.id},user_id.eq.${u.id}`).maybeSingle();
+            if (profile?.active !== false) {
+              const role = profile?.role || "tech_manager";
+              state.session = { mode: "online", userId: u.id, username: AuthHelper.username(u.email || "admin"), fullName: profile?.full_name || "المدير الفني", role, assignedSection: role === "tech_manager" ? null : (profile?.assigned_section || "viewSorting") };
+              await enterApp();
+            }
+          }
+        }
+        applyAccess();
+      } catch (err) { console.error(err); applyAccess(); }
+      finally { $("system-loader")?.classList.add("hide"); }
+    })();
+  </script>
+</body>
+</html>
